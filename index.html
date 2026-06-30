@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Smixy(For PCs)</title>
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:#87ceeb;
+}
+canvas{
+    display:block;
+    margin:auto;
+    background:#87ceeb;
+}
+</style>
+</head>
+<body>
+
+<canvas id="game" width="800" height="400"></canvas>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+const gravity=0.6;
+const keys={};
+let bullets = [];
+let mouseX = 0;
+let mouseY = 0;
+
+canvas.addEventListener("mousemove", e => {
+    const rect = canvas.getBoundingClientRect();
+    mouseX = e.clientX - rect.left;
+    mouseY = e.clientY - rect.top;
+});
+canvas.addEventListener("mousedown", () => {
+
+    let shoulderX = player.x;
+    let shoulderY = player.y - 20;
+
+    let angle = Math.atan2(mouseY - shoulderY, mouseX - shoulderX);
+
+bullets.push({
+    x: shoulderX + Math.cos(angle) * 20,
+    y: shoulderY + Math.sin(angle) * 20,
+    vx: Math.cos(angle) * 12,
+    vy: Math.sin(angle) * 12,
+    type: player.weapon == "┼)→" ? "arrow" : "bullet"
+});
+});
+let player={
+    x:100,
+    y:300,
+    vy:0,
+    speed:4,
+    walk:0,
+    moving:false,
+    face:"•_•",
+    weapon:"⌐"
+};
+let targets = [
+    {x:600, y:280, r:18},
+    {x:700, y:220, r:18},
+    {x:500, y:180, r:18}
+];
+document.addEventListener("keydown",e=>{
+    keys[e.key]=true;
+if(e.key=="u" || e.key=="U")
+    player.weapon="︻デ═一";
+else if(e.key=="k" || e.key=="K")
+    player.weapon="⌐";
+else if(e.key=="i" || e.key=="I"){
+    player.weapon="┼)→";
+}
+
+    const faces={
+        "1":"•_•",
+        "2":"-_-",
+        "3":"^_^",
+        "4":"^w^",
+        "5":">w<",
+        "6":">_<",
+        "7":"T_T",
+        "8":"⌐■_■",
+        "9":"≧▽≦",
+        "0":"'_'",
+    };
+
+    if(faces[e.key]) player.face=faces[e.key];
+});
+
+document.addEventListener("keyup",e=>{
+    keys[e.key]=false;
+});
+
+function update(){
+
+    player.moving=false;
+
+    if((keys["a"] || keys["ArrowLeft"])){
+        player.x-=player.speed;
+        player.moving=true;
+    }
+
+    if((keys["d"] || keys["ArrowRight"])){
+        player.x+=player.speed;
+        player.moving=true;
+    }
+    if(player.moving){
+        player.walk+=0.25;
+    }
+
+if((keys["w"] || keys[" "]) && player.y >= 300){
+    player.vy = -12;
+}
+
+player.vy += gravity;
+player.y += player.vy;
+
+// Ground
+if(player.y > 300){
+    player.y = 300;
+    player.vy = 0;
+}
+
+// Update bullets
+for(let i = bullets.length - 1; i >= 0; i--){
+    bullets[i].x += bullets[i].vx;
+    bullets[i].y += bullets[i].vy;
+for(let j = targets.length - 1; j >= 0; j--){
+
+    let dx = bullets[i].x - targets[j].x;
+    let dy = bullets[i].y - targets[j].y;
+
+    if(Math.sqrt(dx*dx + dy*dy) < targets[j].r){
+
+if(Math.sqrt(dx*dx + dy*dy) < targets[j].r){
+
+    bullets.splice(i,1);
+    targets.splice(j,1);
+
+    targets.push({
+        x: Math.random() * (canvas.width - 40) + 20,
+        y: Math.random() * 250 + 20,
+        r: 18
+    });
+
+    break;
+}
+// Spawn a new random target
+targets.push({
+    x: Math.random() * 250 + 500, // 500-750
+    y: Math.random() * 220 + 50,  // 50-270
+    r: 18
+});
+
+        continue;
+        break;
+    }
+}
+
+if(!bullets[i]) continue;
+
+if(
+    bullets[i].x < 0 ||
+    bullets[i].x > canvas.width ||
+    bullets[i].y < 0 ||
+    bullets[i].y > canvas.height
+)
+    bullets.splice(i,1);
+}
+} // <-- ONLY ONE } HERE
+function drawPlayer(){
+
+    let x=player.x;
+    let y=player.y;
+
+    let swing=Math.sin(player.walk)*0.8;
+    let armLength=20;
+    let leg=Math.sin(player.walk)*8;
+
+    // Head
+    ctx.beginPath();
+    ctx.arc(x,y-45,14,0,Math.PI*2);
+    ctx.stroke();
+
+    // Face
+    ctx.font="8px monospace";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.fillStyle="black";
+    ctx.fillText(player.face,x,y-45);
+
+    // Body
+    ctx.beginPath();
+    ctx.moveTo(x,y-31);
+    ctx.lineTo(x,y);
+    ctx.stroke();
+
+    // Arms
+
+let shoulderX = x;
+let shoulderY = y - 20;
+
+let angle = Math.atan2(mouseY - shoulderY, mouseX - shoulderX);
+
+// Left arm
+let leftArmX = -14;
+if(Math.cos(angle) < 0){
+    leftArmX = 14;
+}
+
+ctx.beginPath();
+ctx.moveTo(shoulderX, shoulderY);
+ctx.lineTo(
+    shoulderX + leftArmX,
+    shoulderY + 14
+);
+ctx.stroke();
+
+// Right arm
+let handX = shoulderX + Math.cos(angle) * armLength;
+let handY = shoulderY + Math.sin(angle) * armLength;
+
+ctx.beginPath();
+ctx.moveTo(shoulderX, shoulderY);
+ctx.lineTo(handX, handY);
+ctx.stroke();
+
+
+// Right hand position
+let gunX = x + Math.sin(swing) * armLength;
+let gunY = y - 20 + Math.cos(-swing) * armLength;
+
+// Rotate gun with arm
+ctx.save();
+
+ctx.translate(handX, handY);
+ctx.rotate(angle);
+
+if(player.weapon=="⌐"){
+    ctx.font="30px monospace";
+}else if(player.weapon=="︻デ═一"){
+    ctx.font="20px monospace";
+}else if(player.weapon=="┼)→"){
+    ctx.font="25px monospace"; // Try 32, 36, or 40
+}
+ctx.fillStyle = "gray";
+ctx.textAlign = "left";
+ctx.textBaseline = "middle";
+
+// Move the gun a few pixels backward from the hand
+
+if(player.weapon=="┼)→"){
+
+    // Draw the bow
+    ctx.fillText("┼)→", -3, 0);
+
+    // Draw the arrow shaft through the bow
+    ctx.beginPath();
+    ctx.moveTo(0, 0);     // Adjust these numbers until it lines up
+    ctx.lineTo(28, 0);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "gray";
+    ctx.stroke();
+
+}else{
+
+    ctx.fillText(player.weapon, -3, 0);
+
+}
+
+ctx.restore();
+
+// Left Leg
+ctx.beginPath();
+ctx.moveTo(x,y);
+ctx.lineTo(x-10+leg,y+20);
+ctx.stroke();
+
+// Right Leg
+ctx.beginPath();
+ctx.moveTo(x,y);
+ctx.lineTo(x+10-leg,y+20);
+ctx.stroke();
+
+} // <-- End of drawPlayer()
+function drawWorld(){
+
+    // Sun
+    ctx.fillStyle="gold";
+    ctx.font="90px serif";
+    ctx.fillText("☼",700,90);
+
+    // Ground
+    ctx.fillStyle="lime";
+    ctx.fillRect(0,320,800,80);
+}
+function drawPointer(){
+    ctx.font = "20px monospace";
+    ctx.fillStyle = "dark blue";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("⌖", mouseX, mouseY);
+}
+function drawBullets(){
+
+    ctx.fillStyle = "orange";
+    ctx.font = "18px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    for(let bullet of bullets){
+
+        if(bullet.type == "arrow"){
+            ctx.save();
+            ctx.translate(bullet.x, bullet.y);
+            ctx.rotate(Math.atan2(bullet.vy, bullet.vx));
+            ctx.fillText("›→", 0, 0);
+            ctx.restore();
+        }else{
+            ctx.beginPath();
+            ctx.arc(bullet.x, bullet.y, 3, 0, Math.PI*2);
+            ctx.fill();
+        }
+
+    }
+}
+function drawTargets(){
+
+    ctx.fillStyle = "red";
+
+    for(let target of targets){
+        ctx.beginPath();
+        ctx.arc(target.x, target.y, target.r, 0, Math.PI*2);
+        ctx.fill();
+
+        // Bullseye
+        ctx.fillStyle="white";
+        ctx.beginPath();
+        ctx.arc(target.x, target.y, target.r/2, 0, Math.PI*2);
+        ctx.fill();
+
+        ctx.fillStyle="red";
+    }
+}
+function game(){
+
+    update();
+
+    ctx.clearRect(0,0,800,400);
+
+    drawWorld();
+
+    ctx.strokeStyle="black";
+    ctx.lineWidth=3;
+
+drawPlayer();
+drawBullets();
+drawPointer();
+drawTargets();
+    requestAnimationFrame(game);
+}
+
+game();
+</script>
+
+</body>
+</html>
+Use WAD Keys Or Arrows & SpaceBar
